@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Settings{% endblock title %}
+
+{% block content %}
+<style>
+    .settings-container {
+        max-width: 700px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .section-title {
+        font-size: 1.5rem;
+        color: #004030;
+        margin: 25px 0 20px 0;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e0e0e0;
+    }
+    
+    .section-title:first-of-type {
+        margin-top: 0;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        font-weight: bold;
+        color: #004030;
+        margin-bottom: 8px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        font-size: 1rem;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #004030;
+    }
+    
+    .save-btn {
+        background: #004030;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 50px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 20px;
+    }
+    
+    .save-btn:hover {
+        background: #00b050;
+    }
+</style>
+
+<div class="settings-container">
+    <h1>⚙️ Settings</h1>
+    
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <h2 class="section-title">Personal Information</h2>
+        
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" name="username" value="{{ user.username }}" class="form-control">
+        </div>
+        
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="fullname" value="{{ user.fullname }}" class="form-control">
+        </div>
+        
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" value="{{ user.email }}" class="form-control">
+        </div>
+        
+        <div class="form-group">
+            <label>Phone Number</label>
+            <input type="text" name="phone_no" value="{{ user.phone_no }}" class="form-control">
+        </div>
+        
+        <div class="form-group">
+            <label>Profile Picture</label>
+            <input type="file" name="profile_image" class="form-control">
+            {% if user.profile_pic %}
+                <small>Current: {{ user.profile_pic.name }}</small>
+            {% endif %}
+        </div>
+        
+        <h2 class="section-title">Change Password</h2>
+        
+        <div class="form-group">
+            <label>New Password (leave blank to keep current)</label>
+            <input type="password" name="new_password" class="form-control">
+        </div>
+        
+        <button type="submit" class="save-btn">Save Changes</button>
+    </form>
+</div>
+{% endblock %}

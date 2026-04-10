@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}My Learning{% endblock title %}
+
+{% block content %}
+<style>
+    .learning-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+    
+    .page-title {
+        font-size: 2rem;
+        color: #004030;
+        margin-bottom: 30px;
+    }
+    
+    .courses-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 30px;
+    }
+    
+    .course-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .course-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .course-image {
+        height: 180px;
+        background: linear-gradient(135deg, #004030, #006048);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: white;
+    }
+    
+    .course-info {
+        padding: 20px;
+    }
+    
+    .course-title {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #004030;
+        margin-bottom: 10px;
+    }
+    
+    .enrolled-date {
+        color: #666;
+        font-size: 0.8rem;
+        margin-bottom: 15px;
+    }
+    
+    .continue-btn {
+        background: #004030;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 50px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        width: 100%;
+        text-align: center;
+    }
+    
+    .continue-btn:hover {
+        background: #00b050;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px;
+        background: white;
+        border-radius: 16px;
+    }
+</style>
+
+<div class="learning-container">
+    <h1 class="page-title">📚 My Learning</h1>
+    
+    {% if has_courses %}
+        <div class="courses-grid">
+            {% for enrollment in enrollments %}
+                <div class="course-card">
+                    <div class="course-image">
+                        {{ enrollment.course.title|slice:":1" }}
+                    </div>
+                    <div class="course-info">
+                        <h3 class="course-title">{{ enrollment.course.title }}</h3>
+                        <p class="enrolled-date">Enrolled: {{ enrollment.created_at|date:"M d, Y" }}</p>
+                        <a href="{% url 'continue_learning' course_id=enrollment.course.id %}" 
+                           class="continue-btn">
+                            Continue Learning →
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>😢 No courses yet</h2>
+            <p>Browse our courses and start learning today!</p>
+            <a href="/courses/" class="continue-btn" style="width: auto; margin-top: 20px;">
+                Browse Courses
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

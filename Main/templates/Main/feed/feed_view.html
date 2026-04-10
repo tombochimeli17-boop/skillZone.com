@@ -1,0 +1,753 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Feed{% endblock title %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillZone - Feed</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-dark: #004030;
+            --primary-light: #00b050;
+            --secondary: #CFFFE2;
+            --accent: #ADEED9;
+            --white: #ffffff;
+            --gray-light: #f5f5f5;
+            --gray: #666;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Feed Container */
+        .feed-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        /* Create Post Card */
+        .create-post-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .create-post-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            overflow: hidden;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .create-post-input {
+            flex: 1;
+        }
+
+        .create-post-input input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .create-post-input input:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+
+        .create-post-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .post-btn {
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .post-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        /* Post Card */
+        .post-card {
+            background: var(--white);
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .post-card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .post-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .author-info h4 {
+            color: var(--primary-dark);
+            margin-bottom: 3px;
+        }
+
+        .author-info p {
+            color: var(--gray);
+            font-size: 0.75rem;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .edit-btn, .delete-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn:hover { color: var(--primary-light); transform: scale(1.1); }
+        .delete-btn:hover { color: #ff0033; transform: scale(1.1); }
+
+        .post-caption {
+            padding: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .post-image {
+            width: 100%;
+            max-height: 500px;
+            object-fit: cover;
+        }
+
+        .post-stats {
+            display: flex;
+            gap: 20px;
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+
+        .like-btn, .comment-btn {
+            background: none;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 5px 15px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .like-btn:hover { background: #ffebee; }
+        .comment-btn:hover { background: #e3f2fd; }
+
+        .like-btn.liked { color: #ff0033; }
+        .like-btn.liked i { animation: heartBeat 0.3s ease; }
+
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        /* Comments Section */
+        .comments-section {
+            padding: 20px;
+            background: #fafafa;
+            display: none;
+        }
+
+        .comments-section.active {
+            display: block;
+        }
+
+        .comment-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .comment-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 0.9rem;
+        }
+
+        .comment-input:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+
+        .comment-submit {
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        /* Comment Thread */
+        .comment-thread {
+            margin-top: 20px;
+        }
+
+        .comment-item {
+            margin-bottom: 15px;
+            padding: 12px;
+            background: white;
+            border-radius: 12px;
+            border-left: 3px solid var(--primary-light);
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            color: var(--primary-dark);
+        }
+
+        .comment-date {
+            font-size: 0.7rem;
+            color: var(--gray);
+        }
+
+        .comment-content {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 8px;
+        }
+
+        .comment-like, .comment-reply, .comment-delete {
+            background: none;
+            border: none;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--gray);
+        }
+
+        .comment-like:hover { color: #ff0033; }
+        .comment-reply:hover { color: var(--primary-light); }
+        .comment-delete:hover { color: #ff0033; }
+
+        .comment-like.liked { color: #ff0033; }
+
+        /* Replies */
+        .replies {
+            margin-left: 30px;
+            margin-top: 10px;
+            padding-left: 15px;
+            border-left: 2px dashed #ddd;
+        }
+
+        .reply-form {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .reply-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .reply-submit {
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .cancel-reply {
+            background: #ccc;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            background: white;
+            border-radius: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .feed-container {
+                padding: 10px;
+            }
+            
+            .post-header {
+                padding: 15px;
+            }
+            
+            .replies {
+                margin-left: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="feed-container">
+        <!-- Create Post -->
+        <div class="create-post-card">
+            <form method="POST" action="{% url 'feed_post' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="create-post-header">
+                    <div class="user-avatar">
+                        {% if user.profile_pic %}
+                            <img src="{{ user.profile_pic.url }}" alt="{{ user.username }}">
+                        {% else %}
+                            👤
+                        {% endif %}
+                    </div>
+                    <div class="create-post-input">
+                        <input type="text" name="caption" placeholder="What's on your mind?">
+                    </div>
+                </div>
+                <div class="create-post-actions">
+                    <button type="submit" class="post-btn">Post</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Posts Feed -->
+        {% if posts %}
+            {% for post in posts %}
+                <div class="post-card" data-post-id="{{ post.id }}">
+                    <div class="post-header">
+                        <div class="post-author">
+                            <div class="user-avatar" style="width: 45px; height: 45px;">
+                                {% if post.author.profile_pic %}
+                                    <img src="{{ post.author.profile_pic.url }}" alt="{{ post.author.username }}">
+                                {% else %}
+                                    👤
+                                {% endif %}
+                            </div>
+                            <div class="author-info">
+                                <h4>{{ post.author.fullname|default:post.author.username }}</h4>
+                                <p>{{ post.created_at|date:"M d, Y" }}</p>
+                            </div>
+                        </div>
+                        {% if post.author == user %}
+                            <div class="post-actions">
+                                <a href="{% url 'feed_edit' id=post.id %}" class="edit-btn">✏️</a>
+                                <a href="{% url 'delete_post' id=post.id %}" class="delete-btn" onclick="return confirm('Delete this post?')">🗑️</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if post.caption %}
+                        <div class="post-caption">
+                            {{ post.caption|striptags }}
+                        </div>
+                    {% endif %}
+                    
+                    {% if post.image %}
+                        <img src="{{ post.image.url }}" alt="Post image" class="post-image">
+                    {% endif %}
+                    
+                    <div class="post-stats">
+                        <button class="like-btn" data-post-id="{{ post.id }}" data-liked="{% if user in post.likes.all %}true{% else %}false{% endif %}">
+                            ❤️ <span class="like-count">{{ post.likes.count }}</span> Likes
+                        </button>
+                        <button class="comment-btn" data-post-id="{{ post.id }}">
+                            💬 <span class="comment-count">{{ post.feedpost_comments.count }}</span> Comments
+                        </button>
+                    </div>
+                    
+                    <!-- Comments Section -->
+                    <div class="comments-section" id="comments-{{ post.id }}">
+                        <form class="comment-form" action="{% url 'add_comment' post_id=post.id %}" method="POST">
+                            {% csrf_token %}
+                            <input type="text" name="content" class="comment-input" placeholder="Write a comment...">
+                            <button type="submit" class="comment-submit">Post</button>
+                        </form>
+                        <div class="comments-container" id="comments-container-{{ post.id }}">
+                            <!-- Comments will be loaded here -->
+                            <div class="comment-thread">
+                                <p style="text-align: center; color: #666;">Loading comments...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <h2>😢 No posts yet</h2>
+                <p>Be the first to share something!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // CSRF Token setup
+        function getCSRFToken() {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, 10) === 'csrftoken=') {
+                        cookieValue = decodeURIComponent(cookie.substring(10));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Load comments for a post
+        async function loadComments(postId) {
+            try {
+                const response = await fetch(`/comments/${postId}/`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderComments(postId, data.comments);
+                }
+            } catch (error) {
+                console.error('Error loading comments:', error);
+            }
+        }
+
+        // Render comments with replies
+        function renderComments(postId, comments) {
+            const container = document.getElementById(`comments-container-${postId}`);
+            if (!container) return;
+            
+            if (comments.length === 0) {
+                container.innerHTML = '<div class="comment-thread"><p style="text-align: center; color: #666;">No comments yet. Be the first to comment!</p></div>';
+                return;
+            }
+            
+            let html = '<div class="comment-thread">';
+            
+            comments.forEach(comment => {
+                html += renderComment(comment, postId);
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+            
+            // Update comment count
+            const commentCountSpan = document.querySelector(`.comment-btn[data-post-id="${postId}"] .comment-count`);
+            if (commentCountSpan) {
+                const totalComments = comments.reduce((total, c) => total + 1 + c.replies.length, 0);
+                commentCountSpan.textContent = totalComments;
+            }
+        }
+
+        // Render a single comment and its replies
+        function renderComment(comment, postId, isReply = false) {
+            const replyFormId = `reply-form-${comment.id}`;
+            const repliesContainerId = `replies-${comment.id}`;
+            
+            let html = `
+                <div class="comment-item" data-comment-id="${comment.id}">
+                    <div class="comment-header">
+                        <span class="comment-author">${escapeHtml(comment.author_fullname)}</span>
+                        <span class="comment-date">${comment.created_at}</span>
+                    </div>
+                    <div class="comment-content">${escapeHtml(comment.content)}</div>
+                    <div class="comment-actions">
+                        <button class="comment-like" data-comment-id="${comment.id}" data-liked="${comment.is_liked}">
+                            ${comment.is_liked ? '❤️' : '🤍'} <span class="like-count">${comment.like_count}</span>
+                        </button>
+                        <button class="comment-reply" data-comment-id="${comment.id}" onclick="showReplyForm(${comment.id})">
+                            💬 Reply
+                        </button>
+                        ${comment.is_author ? `<button class="comment-delete" data-comment-id="${comment.id}">🗑️ Delete</button>` : ''}
+                    </div>
+                    <div id="${replyFormId}" class="reply-form" style="display: none;">
+                        <input type="text" class="reply-input" placeholder="Write a reply...">
+                        <button class="reply-submit" onclick="submitReply(${comment.id}, ${postId})">Reply</button>
+                        <button class="reply-submit cancel-reply" onclick="hideReplyForm(${comment.id})">Cancel</button>
+                    </div>
+                    <div id="${repliesContainerId}" class="replies">
+            `;
+            
+            if (comment.replies && comment.replies.length > 0) {
+                comment.replies.forEach(reply => {
+                    html += renderComment(reply, postId, true);
+                });
+            }
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        // Submit a reply
+        async function submitReply(commentId, postId) {
+            const replyForm = document.getElementById(`reply-form-${commentId}`);
+            const input = replyForm.querySelector('.reply-input');
+            const content = input.value.trim();
+            
+            if (!content) {
+                alert('Please enter a reply');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/comment/reply/${commentId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': getCSRFToken()
+                    },
+                    body: `content=${encodeURIComponent(content)}`
+                });
+                
+                if (response.ok) {
+                    input.value = '';
+                    hideReplyForm(commentId);
+                    await loadComments(postId);
+                } else {
+                    alert('Failed to post reply');
+                }
+            } catch (error) {
+                console.error('Error posting reply:', error);
+                alert('An error occurred');
+            }
+        }
+
+        // Show reply form
+        function showReplyForm(commentId) {
+            const form = document.getElementById(`reply-form-${commentId}`);
+            if (form) {
+                form.style.display = 'flex';
+                form.querySelector('.reply-input').focus();
+            }
+        }
+
+        // Hide reply form
+        function hideReplyForm(commentId) {
+            const form = document.getElementById(`reply-form-${commentId}`);
+            if (form) {
+                form.style.display = 'none';
+                form.querySelector('.reply-input').value = '';
+            }
+        }
+
+        // Like a comment
+        async function likeComment(commentId, button) {
+            try {
+                const response = await fetch(`/comment/like/${commentId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCSRFToken()
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const likeCountSpan = button.querySelector('.like-count');
+                    likeCountSpan.textContent = data.like_count;
+                    
+                    if (data.liked) {
+                        button.innerHTML = `❤️ <span class="like-count">${data.like_count}</span>`;
+                        button.classList.add('liked');
+                    } else {
+                        button.innerHTML = `🤍 <span class="like-count">${data.like_count}</span>`;
+                        button.classList.remove('liked');
+                    }
+                }
+            } catch (error) {
+                console.error('Error liking comment:', error);
+            }
+        }
+
+        // Delete a comment
+        async function deleteComment(commentId, postId) {
+            if (!confirm('Are you sure you want to delete this comment?')) return;
+            
+            try {
+                const response = await fetch(`/comment/delete/${commentId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCSRFToken()
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    await loadComments(postId);
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                console.error('Error deleting comment:', error);
+                alert('An error occurred');
+            }
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Toggle comments section
+        document.querySelectorAll('.comment-btn').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const postId = this.dataset.postId;
+                const commentsSection = document.getElementById(`comments-${postId}`);
+                
+                if (commentsSection.classList.contains('active')) {
+                    commentsSection.classList.remove('active');
+                } else {
+                    commentsSection.classList.add('active');
+                    await loadComments(postId);
+                }
+            });
+        });
+
+        // Like post
+        document.querySelectorAll('.like-btn').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const postId = this.dataset.postId;
+                const isLiked = this.dataset.liked === 'true';
+                
+                try {
+                    const response = await fetch(`/toggle-like/${postId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCSRFToken()
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    const likeCountSpan = this.querySelector('.like-count');
+                    likeCountSpan.textContent = data.like_count;
+                    
+                    if (data.status === 'liked') {
+                        this.dataset.liked = 'true';
+                        this.innerHTML = `❤️ <span class="like-count">${data.like_count}</span> Likes`;
+                        this.classList.add('liked');
+                    } else {
+                        this.dataset.liked = 'false';
+                        this.innerHTML = `🤍 <span class="like-count">${data.like_count}</span> Likes`;
+                        this.classList.remove('liked');
+                    }
+                } catch (error) {
+                    console.error('Error liking post:', error);
+                }
+            });
+        });
+
+        // Event delegation for comment actions
+        document.addEventListener('click', async function(e) {
+            // Like comment
+            if (e.target.classList.contains('comment-like') || e.target.parentElement.classList.contains('comment-like')) {
+                const button = e.target.classList.contains('comment-like') ? e.target : e.target.parentElement;
+                const commentId = button.dataset.commentId;
+                await likeComment(commentId, button);
+            }
+            
+            // Delete comment
+            if (e.target.classList.contains('comment-delete') || e.target.parentElement.classList.contains('comment-delete')) {
+                const button = e.target.classList.contains('comment-delete') ? e.target : e.target.parentElement;
+                const commentId = button.dataset.commentId;
+                const postId = button.closest('.post-card')?.dataset.postId;
+                if (postId) {
+                    await deleteComment(commentId, postId);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+{% endblock content %}

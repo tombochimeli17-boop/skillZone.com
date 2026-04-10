@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Tutor Requests{% endblock title %}
+
+{% block content %}
+<style>
+    .requests-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+    
+    .page-header {
+        margin-bottom: 30px;
+    }
+    
+    .page-header h1 {
+        font-size: 2rem;
+        color: #004030;
+        margin-bottom: 10px;
+    }
+    
+    .page-header p {
+        color: #666;
+    }
+    
+    .requests-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+    }
+    
+    .request-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .request-card:hover {
+        transform: translateY(-3px);
+    }
+    
+    .student-name {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #004030;
+        margin-bottom: 5px;
+    }
+    
+    .request-date {
+        color: #666;
+        font-size: 0.8rem;
+        margin-bottom: 15px;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        margin-bottom: 15px;
+    }
+    
+    .status-pending { background: #ffaa00; color: white; }
+    .status-accepted { background: #00cc66; color: white; }
+    .status-rejected { background: #ff0033; color: white; }
+    
+    .whatsapp-btn {
+        background: #25D366;
+        color: white;
+        padding: 8px 20px;
+        border-radius: 25px;
+        text-decoration: none;
+        display: inline-block;
+        margin-top: 10px;
+        font-size: 0.9rem;
+    }
+    
+    .whatsapp-btn:hover {
+        background: #128C7E;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+    
+    .accept-btn {
+        background: #00cc66;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 0.9rem;
+    }
+    
+    .reject-btn {
+        background: #ff0033;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 0.9rem;
+    }
+    
+    .accept-btn:hover {
+        background: #009944;
+    }
+    
+    .reject-btn:hover {
+        background: #cc0022;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px;
+        background: white;
+        border-radius: 16px;
+    }
+    
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h2 {
+        color: #004030;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #666;
+        margin-bottom: 20px;
+    }
+    
+    .btn-primary {
+        background: #004030;
+        color: white;
+        padding: 12px 30px;
+        border-radius: 50px;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .btn-primary:hover {
+        background: #00b050;
+    }
+    
+    .info-message {
+        background: #e3f2fd;
+        border-left: 4px solid #2196f3;
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+    
+    .info-message.warning {
+        background: #fff3e0;
+        border-left-color: #ff9800;
+    }
+    
+    .info-message.error {
+        background: #ffebee;
+        border-left-color: #f44336;
+    }
+</style>
+
+<div class="requests-container">
+    <div class="page-header">
+        <h1>📨 Tutor Requests</h1>
+        <p>View and manage requests from students who want to learn from you</p>
+    </div>
+    
+    {% if not is_tutor %}
+        <!-- Not a tutor message -->
+        <div class="info-message error">
+            <strong>⚠️ Not a Tutor</strong>
+            <p>{{ error_message|default:"You are not registered as a tutor. Become a tutor to receive student requests." }}</p>
+        </div>
+        <div class="empty-state">
+            <div class="empty-state-icon">🎓</div>
+            <h2>Become a Tutor</h2>
+            <p>Share your knowledge and help students learn</p>
+            <a href="{% url 'become_tutor' %}" class="btn-primary">Apply to Become a Tutor</a>
+        </div>
+        
+    {% elif not is_approved %}
+        <!-- Tutor but not approved yet -->
+        <div class="info-message warning">
+            <strong>⏳ Pending Approval</strong>
+            <p>{{ error_message|default:"Your tutor application is pending admin approval. You will receive requests once approved." }}</p>
+        </div>
+        <div class="empty-state">
+            <div class="empty-state-icon">⏰</div>
+            <h2>Application Under Review</h2>
+            <p>We'll notify you once your tutor profile is approved.</p>
+        </div>
+        
+    {% elif has_requests %}
+        <!-- Has requests -->
+        <div class="requests-grid">
+            {% for request in requests %}
+                <div class="request-card">
+                    <h3 class="student-name">{{ request.student.fullname|default:request.student.username }}</h3>
+                    <p class="request-date">{{ request.created_at|date:"M d, Y" }}</p>
+                    
+                    <span class="status-badge status-{{ request.status }}">
+                        {{ request.status|title }}
+                    </span>
+                    
+                    <p><strong>Course:</strong> {{ request.course.title }}</p>
+                    
+                    {% if request.message %}
+                        <p><strong>Message:</strong> {{ request.message }}</p>
+                    {% endif %}
+                    
+                    <a href="https://wa.me/{{ tutor_profile.whatsapp_number }}?text=Hello%20{{ request.student.username }}%2C%20I%20received%20your%20request%20to%20learn%20{{ request.course.title|urlencode }}" 
+                       class="whatsapp-btn" target="_blank">
+                        💬 Message on WhatsApp
+                    </a>
+                    
+                    {% if request.status == 'pending' %}
+                        <div class="action-buttons">
+                            <a href="{% url 'update_request_status' request_id=request.id status='accepted' %}" 
+                               class="accept-btn">✓ Accept</a>
+                            <a href="{% url 'update_request_status' request_id=request.id status='rejected' %}" 
+                               class="reject-btn">✗ Reject</a>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        
+    {% else %}
+        <!-- Tutor but no requests yet -->
+        <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <h2>No Requests Yet</h2>
+            <p>When students request to learn from you, they'll appear here.</p>
+            <p>Make sure your tutor profile is visible and complete.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

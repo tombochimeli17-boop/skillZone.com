@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Become a Tutor{% endblock title %}
+
+{% block content %}
+<style>
+    .tutor-form-container {
+        max-width: 700px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .form-title {
+        font-size: 2rem;
+        color: #004030;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+    
+    .form-subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 30px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        font-weight: bold;
+        color: #004030;
+        margin-bottom: 8px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #004030;
+    }
+    
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+    
+    .submit-btn {
+        background: #004030;
+        color: white;
+        border: none;
+        padding: 14px 30px;
+        border-radius: 50px;
+        font-size: 1rem;
+        cursor: pointer;
+        width: 100%;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+    
+    .submit-btn:hover {
+        background: #00b050;
+        transform: translateY(-2px);
+    }
+    
+    .errorlist {
+        color: #ff0033;
+        font-size: 0.8rem;
+        margin-top: 5px;
+        list-style: none;
+    }
+    
+    .info-message {
+        background: #e3f2fd;
+        border-left: 4px solid #2196f3;
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+    
+    .info-message.success {
+        background: #e8f5e9;
+        border-left-color: #4caf50;
+    }
+    
+    .info-message.warning {
+        background: #fff3e0;
+        border-left-color: #ff9800;
+    }
+    
+    .dashboard-link {
+        display: inline-block;
+        margin-top: 15px;
+        color: #004030;
+        text-decoration: none;
+    }
+    
+    .dashboard-link:hover {
+        color: #00b050;
+    }
+</style>
+
+<div class="tutor-form-container">
+    {% if is_already_tutor %}
+        <!-- Already a tutor -->
+        {% if is_approved %}
+            <div class="info-message success">
+                <strong>✅ You are already a tutor!</strong>
+                <p>Your tutor profile is approved and active.</p>
+            </div>
+            <div class="empty-state" style="text-align: center;">
+                <div class="empty-state-icon">🎓</div>
+                <h3>Your Tutor Dashboard</h3>
+                <p>Course: {{ tutor_profile.skill.title }}</p>
+                <p>WhatsApp: {{ tutor_profile.whatsapp_number }}</p>
+                <a href="{% url 'my_courses' %}" class="submit-btn" style="display: inline-block; width: auto; margin-top: 20px;">
+                    Go to My Courses
+                </a>
+            </div>
+        {% else %}
+            <div class="info-message warning">
+                <strong>⏳ Application Pending</strong>
+                <p>Your tutor application is currently under review. You'll be notified once approved.</p>
+            </div>
+            <div class="empty-state" style="text-align: center;">
+                <div class="empty-state-icon">⏰</div>
+                <h3>Application Under Review</h3>
+                <p>Course: {{ tutor_profile.skill.title }}</p>
+                <p>Status: Pending Approval</p>
+                <a href="{% url 'profile' %}" class="submit-btn" style="display: inline-block; width: auto; margin-top: 20px;">
+                    Back to Profile
+                </a>
+            </div>
+        {% endif %}
+        
+    {% else %}
+        <!-- Not a tutor - show application form -->
+        <h1 class="form-title">🎓 Become a Tutor</h1>
+        <p class="form-subtitle">Share your knowledge and earn money teaching what you love</p>
+        
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small style="color: #666; display: block; margin-top: 5px;">{{ field.help_text }}</small>
+                    {% endif %}
+                    {% if field.errors %}
+                        <ul class="errorlist">
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <button type="submit" class="submit-btn">Submit Application</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

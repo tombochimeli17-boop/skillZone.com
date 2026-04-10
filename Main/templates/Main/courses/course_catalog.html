@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block title %}All Courses{% endblock title %}
+
+{% block content %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* Course Catalog Styles */
+        .catalog-hero {
+            background: linear-gradient(135deg, #004030 0%, #006048 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+        
+        .catalog-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .catalog-hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .filter-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: -30px 20px 40px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .filter-group {
+            background: #f5f5f5;
+            padding: 8px 15px;
+            border-radius: 50px;
+        }
+        
+        .filter-group label {
+            font-weight: bold;
+            color: #004030;
+        }
+        
+        .filter-group select, .filter-group input {
+            padding: 8px;
+            border: none;
+            background: transparent;
+            outline: none;
+        }
+        
+        .search-input input {
+            width: 250px;
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 1px solid #ddd;
+        }
+        
+        .filter-btn {
+            background: #004030;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+        
+        .filter-btn:hover {
+            background: #00b050;
+        }
+        
+        .courses-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+        }
+        
+        .course-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .course-thumbnail {
+            height: 180px;
+            background: #004030;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+        
+        .course-info {
+            padding: 20px;
+        }
+        
+        .course-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #004030;
+            margin-bottom: 10px;
+        }
+        
+        .course-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 15px;
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        
+        .difficulty-beginner { background: #00cc66; color: white; }
+        .difficulty-intermediate { background: #ffaa00; color: white; }
+        .difficulty-advanced { background: #ff6600; color: white; }
+        .difficulty-expert { background: #ff0033; color: white; }
+        
+        .course-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #004030;
+        }
+        
+        .price.free {
+            color: #00b050;
+        }
+        
+        .enroll-btn {
+            background: #004030;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+        
+        .enroll-btn:hover {
+            background: #00b050;
+        }
+        
+        .enroll-btn.enrolled {
+            background: #ccc;
+            cursor: default;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+        }
+        
+        @media (max-width: 768px) {
+            .filter-form {
+                flex-direction: column;
+            }
+            .search-input input {
+                width: 100%;
+            }
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="catalog-hero">
+        <h1>📚 Expand Your Skills</h1>
+        <p>Explore our curated collection of courses</p>
+    </div>
+    
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <form method="GET" class="filter-form">
+            <div class="filter-group">
+                <label>Category:</label>
+                <select name="category">
+                    <option value="">All</option>
+                    {% for category in categories %}
+                        <option value="{{ category.slug }}" {% if current_category == category.slug %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Difficulty:</label>
+                <select name="difficulty">
+                    <option value="">All Levels</option>
+                    <option value="beginner" {% if current_difficulty == 'beginner' %}selected{% endif %}>Beginner</option>
+                    <option value="intermediate" {% if current_difficulty == 'intermediate' %}selected{% endif %}>Intermediate</option>
+                    <option value="advanced" {% if current_difficulty == 'advanced' %}selected{% endif %}>Advanced</option>
+                    <option value="expert" {% if current_difficulty == 'expert' %}selected{% endif %}>Expert</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Sort:</label>
+                <select name="sort">
+                    <option value="-created_at" {% if current_sort == '-created_at' %}selected{% endif %}>Newest</option>
+                    <option value="popular" {% if current_sort == 'popular' %}selected{% endif %}>Most Popular</option>
+                </select>
+            </div>
+            
+            <div class="search-input">
+                <input type="text" name="q" placeholder="Search courses..." value="{{ search_query }}">
+            </div>
+            
+            <button type="submit" class="filter-btn">Apply Filters</button>
+        </form>
+    </div>
+    
+    <!-- Course Grid -->
+    <div class="courses-container">
+        {% if courses %}
+            <div class="courses-grid">
+                {% for course in courses %}
+                    <div class="course-card" onclick="window.location.href='{% url 'course_detail' slug=course.slug %}'">
+                        <div class="course-thumbnail">
+                            {% if course.thumbnail %}
+                                <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" style="width:100%; height:100%; object-fit:cover;">
+                            {% else %}
+                                📖
+                            {% endif %}
+                        </div>
+                        <div class="course-info">
+                            <h3 class="course-title">{{ course.title }}</h3>
+                            <p class="course-description">{{ course.description|truncatewords:15 }}</p>
+                            <div class="course-meta">
+                                <span>👨‍🏫 {{ course.instructor.fullname|default:course.instructor.username }}</span>
+                                <span>📚 {{ course.total_lessons }} lessons</span>
+                            </div>
+                            <span class="difficulty-badge difficulty-{{ course.difficulty_level }}">
+                                {{ course.get_difficulty_level_display }}
+                            </span>
+                            <div class="course-footer">
+                                {% if course.is_free %}
+                                    <span class="price free">Free</span>
+                                {% else %}
+                                    <span class="price">${{ course.price }}</span>
+                                {% endif %}
+                                
+                                {% if user.is_authenticated %}
+                                    {% if course.id in enrolled_course_ids %}
+                                        <a href="#" class="enroll-btn enrolled" style="background:#ccc;">Enrolled ✓</a>
+                                    {% else %}
+                                        <form method="POST" action="{% url 'enroll_course' slug=course.slug %}" style="display:inline;" onclick="event.stopPropagation()">
+                                            {% csrf_token %}
+                                            <button type="submit" class="enroll-btn">Enroll Now</button>
+                                        </form>
+                                    {% endif %}
+                                {% else %}
+                                    <a href="{% url 'login' %}" class="enroll-btn">Login to Enroll</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h2>😢 No courses found</h2>
+                <p>Try adjusting your filters or check back later for new courses!</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+{% endblock content %}

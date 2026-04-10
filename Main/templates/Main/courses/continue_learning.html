@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+
+{% block title %}Connect with Tutors - {{ course.title }}{% endblock title %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* ========== TUTOR CONNECTION PAGE STYLES ========== */
+        
+        :root {
+            --primary-dark: #004030;
+            --primary-light: #00b050;
+            --whatsapp-green: #25D366;
+            --whatsapp-green-dark: #128C7E;
+            --whatsapp-green-light: #DCF8C6;
+            --gray-bg: #f5f5f5;
+            --white: #ffffff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Hero Section */
+        .tutor-hero {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #006048 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .tutor-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            animation: fadeInDown 0.6s ease;
+        }
+        
+        .tutor-hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            animation: fadeInUp 0.6s ease;
+        }
+        
+        .course-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 20px;
+            border-radius: 50px;
+            margin-top: 20px;
+            font-size: 1rem;
+        }
+        
+        /* Tutors Container */
+        .tutors-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Tutors Grid */
+        .tutors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        /* Tutor Card */
+        .tutor-card {
+            background: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .tutor-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        /* Tutor Image */
+        .tutor-image-container {
+            position: relative;
+            height: 250px;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%);
+        }
+        
+        .tutor-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .tutor-card:hover .tutor-image {
+            transform: scale(1.05);
+        }
+        
+        .availability-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--whatsapp-green);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .availability-badge::before {
+            content: "●";
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Tutor Info */
+        .tutor-info {
+            padding: 20px;
+        }
+        
+        .tutor-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+        
+        .tutor-expertise {
+            display: inline-block;
+            background: var(--gray-bg);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+        }
+        
+        .tutor-bio {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        /* WhatsApp Button */
+        .whatsapp-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--whatsapp-green);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            width: 100%;
+        }
+        
+        .whatsapp-btn:hover {
+            background: var(--whatsapp-green-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.3);
+        }
+        
+        .whatsapp-btn:active {
+            transform: translateY(0);
+        }
+        
+        .whatsapp-icon {
+            font-size: 1.2rem;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: var(--white);
+            border-radius: 20px;
+            margin: 40px 0;
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            font-size: 1.8rem;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+        }
+        
+        .empty-state p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .back-to-course-btn {
+            display: inline-block;
+            background: var(--primary-dark);
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-to-course-btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+        
+        /* Loading Animation */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .tutor-hero h1 {
+                font-size: 1.8rem;
+            }
+            
+            .tutor-hero p {
+                font-size: 1rem;
+            }
+            
+            .tutors-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .tutor-image-container {
+                height: 200px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .tutor-hero {
+                padding: 40px 15px;
+            }
+            
+            .tutor-name {
+                font-size: 1.1rem;
+            }
+            
+            .whatsapp-btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="tutor-hero">
+        <h1>📞 Connect with Expert Tutors</h1>
+        <p>Get personalized guidance and support for your learning journey</p>
+        <div class="course-badge">
+            🎓 {{ course.title }}
+        </div>
+    </div>
+    
+    <div class="tutors-container">
+        {% if has_tutors %}
+            <div class="tutors-grid">
+                {% for tutor in tutors %}
+                    <div class="tutor-card">
+                        <div class="tutor-image-container">
+                            {% if tutor.profile_image %}
+                                <img src="{{ tutor.profile_image.url }}" alt="{{ tutor.name }}" class="tutor-image">
+                            {% else %}
+                                <div style="display: flex; align-items: center; justify-content: center; height: 100%; font-size: 4rem;">
+                                    👨‍🏫
+                                </div>
+                            {% endif %}
+                            <div class="availability-badge">
+                                Available Now
+                            </div>
+                        </div>
+                        
+                        <div class="tutor-info">
+                            <h3 class="tutor-name">{{ tutor.name }}</h3>
+                            {% if tutor.expertise_years > 0 %}
+                                <span class="tutor-expertise">⭐ {{ tutor.expertise_years }} years experience</span>
+                            {% endif %}
+                            <p class="tutor-bio">{{ tutor.bio }}</p>
+                            
+                            <a href="https://wa.me/{{ tutor.whatsapp_number|cut:' '|cut:'+'|cut:'-' }}?text=Hello%20I%20want%20to%20learn%20{{ course.title|urlencode }}"
+                               class="whatsapp-btn"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                <span class="whatsapp-icon">💬</span>
+                                Message on WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- No Tutors Available State -->
+            <div class="empty-state">
+                <div class="empty-state-icon">😢</div>
+                <h3>No Tutors Available Yet</h3>
+                <p>We're currently onboarding tutors for this course.<br>Please check back soon or contact support.</p>
+                <a href="{% url 'course_detail' slug=course.slug %}" class="back-to-course-btn">
+                    ← Back to Course
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+{% endblock content %}

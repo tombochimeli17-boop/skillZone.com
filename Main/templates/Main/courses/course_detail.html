@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }}{% endblock title %}
+
+{% block content %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        .course-detail-hero {
+            background: linear-gradient(135deg, #004030 0%, #006048 100%);
+            color: white;
+            padding: 60px 20px;
+        }
+        
+        .course-detail-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .course-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+        
+        .course-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .course-meta {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .meta-item {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+        }
+        
+        .enroll-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .price-large {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #004030;
+        }
+        
+        .enroll-btn-large {
+            background: #004030;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        .enroll-btn-large:hover {
+            background: #00b050;
+        }
+        
+        .course-content {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .section-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: #004030;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #00b050;
+        }
+        
+        .module-list {
+            list-style: none;
+        }
+        
+        .module-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 12px;
+        }
+        
+        .module-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #004030;
+            margin-bottom: 10px;
+        }
+        
+        .lesson-list {
+            list-style: none;
+            padding-left: 20px;
+        }
+        
+        .lesson-item {
+            padding: 8px 0;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .lesson-icon {
+            font-size: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .course-header {
+                grid-template-columns: 1fr;
+            }
+            .course-title {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="course-detail-hero">
+        <div class="course-detail-container">
+            <div class="course-header">
+                <div>
+                    <h1 class="course-title">{{ course.title }}</h1>
+                    <p>{{ course.description }}</p>
+                    <div class="course-meta">
+                        <span class="meta-item">👨‍🏫 {{ course.instructor.fullname|default:course.instructor.username }}</span>
+                        <span class="meta-item">📚 {{ course.total_lessons }} lessons</span>
+                        <span class="meta-item">⏱️ {{ course.duration_hours }} hours</span>
+                        <span class="meta-item">📅 Added {{ course.created_at|date:"M Y" }}</span>
+                    </div>
+                </div>
+                <div class="enroll-section">
+                    {% if course.is_free %}
+                        <div class="price-large">Free</div>
+                    {% else %}
+                        <div class="price-large">${{ course.price }}</div>
+                    {% endif %}
+                    
+                    {% if user.is_authenticated %}
+                        {% if is_enrolled %}
+                            <button class="enroll-btn-large" style="background:#ccc; cursor:default;">✓ Already Enrolled</button>
+                             <a href="{% url 'continue_learning' course_id=course.id %}" style="display:block; margin-top:15px; color:#004030; text-decoration:none; font-weight:bold;"> 📞 Continue Learning - Connect with Tutor →</a>
+
+    
+                        {% else %}
+                            <form method="POST" action="{% url 'enroll_course' slug=course.slug %}">
+                                {% csrf_token %}
+                                <button type="submit" class="enroll-btn-large">Enroll Now</button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}" class="enroll-btn-large" style="display:block; text-decoration:none;">Login to Enroll</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Course Content -->
+    <div class="course-content">
+        <div class="section-card">
+            <h2 class="section-title">📖 Course Curriculum</h2>
+            {% if modules %}
+                <ul class="module-list">
+                    {% for module in modules %}
+                        <li class="module-item">
+                            <div class="module-title">Module {{ forloop.counter }}: {{ module.title }}</div>
+                            {% if module.description %}
+                                <p style="color:#666; font-size:0.9rem; margin-bottom:10px;">{{ module.description }}</p>
+                            {% endif %}
+                            <ul class="lesson-list">
+                                {% for lesson in module.lessons.all %}
+                                    <li class="lesson-item">
+                                        <span class="lesson-icon">📹</span>
+                                        <span>{{ lesson.title }}</span>
+                                        <span style="margin-left:auto; font-size:0.8rem;">{{ lesson.duration_minutes }} min</span>
+                                    </li>
+                                {% empty %}
+                                    <li class="lesson-item">No lessons yet</li>
+                                {% endfor %}
+                            </ul>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Course curriculum coming soon!</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
+{% endblock content %}
