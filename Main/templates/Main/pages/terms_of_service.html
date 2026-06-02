@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Terms of Service{% endblock title %}
+
+{% block content %}
+<style>
+    .legal-container {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .legal-title {
+        font-size: 2rem;
+        color: #004030;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+    
+    .last-updated {
+        text-align: center;
+        color: #666;
+        margin-bottom: 30px;
+    }
+    
+    .section {
+        margin-bottom: 30px;
+    }
+    
+    .section h2 {
+        font-size: 1.3rem;
+        color: #004030;
+        margin-bottom: 15px;
+    }
+    
+    .section p {
+        color: #555;
+        line-height: 1.6;
+        margin-bottom: 10px;
+    }
+</style>
+
+<div class="legal-container">
+    <h1 class="legal-title">Terms of Service</h1>
+    <p class="last-updated">Last Updated: {% now "F d, Y" %}</p>
+    
+    <div class="section">
+        <h2>1. Acceptance of Terms</h2>
+        <p>By accessing or using SkillZone, you agree to be bound by these Terms of Service and our Privacy Policy.</p>
+    </div>
+    
+    <div class="section">
+        <h2>2. User Accounts</h2>
+        <p>You are responsible for maintaining the confidentiality of your account credentials. You agree to accept responsibility for all activities that occur under your account.</p>
+    </div>
+    
+    <div class="section">
+        <h2>3. Course Enrollment</h2>
+        <p>Enrolling in courses grants you access to connect with tutors. Courses are for learning purposes only.</p>
+    </div>
+    
+    <div class="section">
+        <h2>4. User Conduct</h2>
+        <p>You agree not to misuse our services or help anyone else to do so. You will comply with our Community Guidelines.</p>
+    </div>
+    
+    <div class="section">
+        <h2>5. Termination</h2>
+        <p>We may terminate or suspend your account immediately, without prior notice, for conduct that violates these Terms.</p>
+    </div>
+    
+    <div class="section">
+        <h2>6. Changes to Terms</h2>
+        <p>We reserve the right to modify these terms at any time. We will notify you of any changes by posting the new Terms on this page.</p>
+    </div>
+</div>
+{% endblock %}

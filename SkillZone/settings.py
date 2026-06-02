@@ -133,3 +133,28 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'Main.CustomUser'
 
 LOGIN_URL = 'login'
+
+#==================================================
+# Email Configuration
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'  # Or your email provider
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'your-email@gmail.com'  # Your email
+EMAIL_HOST_PASSWORD = 'your-app-password'  # Your app password
+DEFAULT_FROM_EMAIL = 'SkillZone <noreply@skillzone.com>'
+ADMIN_EMAIL = 'admin@skillzone.com'  # Admin email for notifications
+ADMIN_EMAIL = 'admin@skillzone.com'  # REPLACE with admin email
+# Site URL for emails
+SITE_URL = 'http://127.0.0.1:8000'
+
+#======================================================================
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+# Admin email to receive notifications
+
+
+# For development - print emails to console instead of sending
+# EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

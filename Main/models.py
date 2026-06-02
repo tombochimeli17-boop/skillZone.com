@@ -28,7 +28,21 @@ class CustomUser(AbstractUser):
         null=True,
         blank=True
     )
+    matric_number = models.CharField(
+        max_length=50,
+        unique=True,
+        null=True,
+        blank=True,
+        help_text="Your university matriculation number (e.g., FUK/SCI/2022/001)"
+    )
     
+    department = models.CharField(
+        max_length=100,
+        null=True,
+        blank=True,
+        help_text="Your department (e.g., Computer Science, Economics)"
+    )
+    # ========== END NEW FIELDS ==========
     def __str__(self):
         return self.username
 
@@ -317,4 +331,181 @@ class TutorRequest(models.Model):
         return f"{self.student.username} → {self.tutor.user.username} ({self.status})"
     
     #===============================================================
+    # Add after your existing models
+
+class NewsletterSubscriber(models.Model):
+    """Store newsletter subscribers"""
+    email = models.EmailField(unique=True)
+    subscribed_at = models.DateTimeField(auto_now_add=True)
+    is_active = models.BooleanField(default=True)
     
+    def __str__(self):
+        return self.email
+
+
+class SupportTicket(models.Model):
+    """Store support tickets from Help Center and Report Issue"""
+    TICKET_TYPES = [
+        ('help', 'Help Center'),
+        ('report', 'Report Issue'),
+        ('technical', 'Technical Issue'),
+        ('account', 'Account Related'),
+        ('general', 'General Inquiry'),
+        ('bug', 'Bug Report'),
+        ('feature', 'Feature Request'),
+    ]
+    
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('in_progress', 'In Progress'),
+        ('resolved', 'Resolved'),
+        ('closed', 'Closed'),
+    ]
+    
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, 
+        on_delete=models.CASCADE, 
+        related_name='support_tickets',
+        null=True,
+        blank=True
+    )
+    name = models.CharField(max_length=200)
+    email = models.EmailField()
+    ticket_type = models.CharField(max_length=20, choices=TICKET_TYPES)
+    subject = models.CharField(max_length=200)
+    message = models.TextField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return f"{self.ticket_type} - {self.subject[:50]}"
+
+
+#============================================================
+# ========== CHAT & COMMUNITY MODELS ==========
+
+class CommunityGroup(models.Model):
+    """Skill sharing groups"""
+    CATEGORY_CHOICES = [
+        ('web_dev', 'Web Development'),
+        ('data_science', 'Data Science'),
+        ('mobile_dev', 'Mobile Development'),
+        ('design', 'Design'),
+        ('marketing', 'Digital Marketing'),
+        ('business', 'Business'),
+        ('soft_skills', 'Soft Skills'),
+        ('other', 'Other'),
+    ]
+    
+    name = models.CharField(max_length=100)
+    slug = models.SlugField(unique=True)
+    description = models.TextField(blank=True, null=True)
+    category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, default='other')  # ← ADD THIS BACK
+    members = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, 
+        blank=True, 
+        related_name='joined_groups'
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, 
+        on_delete=models.CASCADE, 
+        related_name='created_groups'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_active = models.BooleanField(default=True)
+    avatar = models.CharField(max_length=10, default="💬")
+    cover_image = models.ImageField(upload_to='group_covers/', blank=True, null=True)
+    
+    def __str__(self):
+        return self.name
+    
+    def member_count(self):
+        return self.members.count()
+    
+    def last_message(self):
+        from .models import GroupMessage
+        last_msg = GroupMessage.objects.filter(group=self).order_by('-created_at').first()
+        return last_msg.content[:50] if last_msg else "No messages yet"
+    
+    def last_message_time(self):
+        from .models import GroupMessage
+        last_msg = GroupMessage.objects.filter(group=self).order_by('-created_at').first()
+        return last_msg.created_at if last_msg else self.created_at
+    
+    def unread_count(self, user):
+        from .models import UserGroupReadStatus, GroupMessage
+        if not user.is_authenticated:
+            return 0
+        last_read = UserGroupReadStatus.objects.filter(user=user, group=self).first()
+        if last_read:
+            return GroupMessage.objects.filter(
+                group=self, 
+                created_at__gt=last_read.last_read_at
+            ).count()
+        return GroupMessage.objects.filter(group=self).count()
+    # ========== CHAT AND RESOURCE MODELS ==========
+# Add these models after your existing CommunityGroup model
+
+class GroupMessage(models.Model):
+    """Messages sent in community groups"""
+    group = models.ForeignKey('CommunityGroup', on_delete=models.CASCADE, related_name='messages')
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='sent_group_messages')
+    content = models.TextField()
+    file_attachment = models.FileField(upload_to='group_files/', blank=True, null=True)
+    file_name = models.CharField(max_length=255, blank=True, null=True)
+    file_size = models.CharField(max_length=50, blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_edited = models.BooleanField(default=False)
+    
+    class Meta:
+        ordering = ['created_at']
+    
+    def __str__(self):
+        return f"{self.sender.username}: {self.content[:50]}"
+
+
+class UserGroupReadStatus(models.Model):
+    """Track which messages a user has read in each group"""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='group_read_status')
+    group = models.ForeignKey('CommunityGroup', on_delete=models.CASCADE, related_name='read_status')
+    last_read_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        unique_together = ['user', 'group']
+    
+    def __str__(self):
+        return f"{self.user.username} - {self.group.name}"
+
+
+class GroupResource(models.Model):
+    """Resources (PDFs, documents, links) shared in groups"""
+    RESOURCE_TYPES = [
+        ('pdf', 'PDF Document'),
+        ('document', 'Document'),
+        ('link', 'External Link'),
+        ('image', 'Image'),
+    ]
+    
+    group = models.ForeignKey('CommunityGroup', on_delete=models.CASCADE, related_name='resources')
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True, null=True)
+    resource_type = models.CharField(max_length=20, choices=RESOURCE_TYPES)
+    file = models.FileField(upload_to='group_resources/', blank=True, null=True)
+    file_size = models.CharField(max_length=50, blank=True, null=True)
+    link_url = models.URLField(blank=True, null=True)
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='uploaded_resources')
+    created_at = models.DateTimeField(auto_now_add=True)
+    download_count = models.PositiveIntegerField(default=0)
+    
+    def __str__(self):
+        return self.title
+    
+    def get_icon(self):
+        icons = {
+            'pdf': '📄',
+            'document': '📝',
+            'link': '🔗',
+            'image': '🖼️'
+        }
+        return icons.get(self.resource_type, '📎')

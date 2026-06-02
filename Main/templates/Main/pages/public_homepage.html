@@ -1,12 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Home{% endblock title %}Home
+{% block title %}Home{% endblock title %}
 {% block content %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SkillShare Hub - Connect, Learn, Grow</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
@@ -55,7 +50,12 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: linear-gradient(135deg, var(--primary) 0%, rgba(0, 64, 48, 0.8) 100%);
+            background: 
+        linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+        url('/static/main/images/IMG-20251123-WA0001.jpg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
             z-index: -1;
         }
 
@@ -413,9 +413,9 @@
                 <div class="hero-text">
                     <h1>Connect, Learn, Grow</h1>
                     <p class="subtitle">Your Skills, Your Network, Your Future</p>
-                    <p>Join SkillShare Hub - the premier platform where professionals and students showcase their expertise, connect with like-minded individuals, and grow their careers together.</p>
+                    <p>SkillZone is an academic skill-sharing platform designed for students of Federal University of Kashere to exchange knowledge, develop competencies, and collaborate in various fields of learning.</p>
                     <div class="cta-buttons">
-                        <a href="#" class="btn btn-primary">Get Started</a>
+                        <a href="/courses/" class="btn btn-primary">Get Started</a>
                         <a href="{% url "about" %}" class="btn btn-secondary">Learn More</a>
                     </div>
                 </div>
@@ -537,6 +537,9 @@
           .to('.hero-text p', { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.5')
           .to('.cta-buttons', { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, '-=0.5');
 
+          window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
         // Floating cards animation
         gsap.set('.skill-card', { opacity: 0, y: 50 });
         gsap.to('.skill-card', { 
@@ -548,6 +551,9 @@
             delay: 0.5
         });
 
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
         // Continuous floating animation
         gsap.to('.skill-card:nth-child(1)', { 
             y: -20, 
@@ -557,6 +563,10 @@
             ease: 'power2.inOut',
             delay: 0
         });
+
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
         gsap.to('.skill-card:nth-child(2)', { 
             y: -15, 
             duration: 2.5, 
@@ -565,6 +575,10 @@
             ease: 'power2.inOut',
             delay: 0.5
         });
+
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
         gsap.to('.skill-card:nth-child(3)', { 
             y: -25, 
             duration: 3.5, 
@@ -573,6 +587,10 @@
             ease: 'power2.inOut',
             delay: 1
         });
+
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
         gsap.to('.skill-card:nth-child(4)', { 
             y: -18, 
             duration: 2.8, 
@@ -582,6 +600,9 @@
             delay: 1.5
         });
 
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
         // Section title animations
         gsap.utils.toArray('.section-title h2').forEach(title => {
             gsap.to(title, {
@@ -596,6 +617,9 @@
             });
         });
 
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
         gsap.utils.toArray('.section-title p').forEach(subtitle => {
             gsap.to(subtitle, {
                 opacity: 1,
@@ -608,6 +632,10 @@
                 }
             });
         });
+
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
 
         // Feature cards animation
         gsap.utils.toArray('.feature-card').forEach((card, index) => {
@@ -624,6 +652,10 @@
             });
         });
 
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
+
         // Stats counter animation
         gsap.utils.toArray('.stat-item').forEach((item, index) => {
             gsap.to(item, {
@@ -637,6 +669,10 @@
                 },
                 delay: index * 0.1
             });
+
+            window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
 
             // Counter animation
             const counter = item.querySelector('.stat-number');
@@ -672,6 +708,10 @@
             });
         });
 
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
+
         // Smooth scrolling for anchor links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
@@ -696,7 +736,6 @@
             });
         });
     </script>
-</body>
-</html>
+
 
 {% endblock content %}

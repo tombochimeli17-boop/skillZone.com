@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Skill Categories{% endblock title %}
+
+{% block content %}
+<style>
+    .categories-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+    
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    
+    .page-header h1 {
+        font-size: 2.5rem;
+        color: #004030;
+        margin-bottom: 10px;
+    }
+    
+    .page-header p {
+        color: #666;
+        font-size: 1.1rem;
+    }
+    
+    .categories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 25px;
+    }
+    
+    .category-card {
+        background: white;
+        border-radius: 16px;
+        padding: 30px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+        display: block;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    
+    .category-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+    
+    .category-name {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #004030;
+        margin-bottom: 10px;
+    }
+    
+    .category-description {
+        color: #666;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+    
+    .course-count {
+        display: inline-block;
+        background: #e8f5e9;
+        color: #004030;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        margin-top: 15px;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px;
+        background: white;
+        border-radius: 16px;
+    }
+</style>
+
+<div class="categories-container">
+    <div class="page-header">
+        <h1>📚 Skill Categories</h1>
+        <p>Explore our curated collection of skills and courses</p>
+    </div>
+    
+    {% if categories %}
+        <div class="categories-grid">
+            {% for category in categories %}
+                <a href="{% url 'course_catalog' %}?category={{ category.slug }}" class="category-card">
+                    <div class="category-icon">{{ category.icon|default:"📖" }}</div>
+                    <h3 class="category-name">{{ category.name }}</h3>
+                    <p class="category-description">{{ category.description|truncatewords:15 }}</p>
+                    <span class="course-count">{{ category.course_count|default:0 }} courses</span>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>😢 No categories found</h2>
+            <p>Check back later for new skill categories!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

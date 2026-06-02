@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Accessibility{% endblock title %}
+
+{% block content %}
+<style>
+    .legal-container {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .legal-title {
+        font-size: 2rem;
+        color: #004030;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+    
+    .section {
+        margin-bottom: 30px;
+    }
+    
+    .section h2 {
+        font-size: 1.3rem;
+        color: #004030;
+        margin-bottom: 15px;
+    }
+    
+    .feature-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .feature-list li {
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+</style>
+
+<div class="legal-container">
+    <h1 class="legal-title">Accessibility</h1>
+    
+    <div class="section">
+        <h2>Our Commitment</h2>
+        <p>SkillZone is committed to ensuring accessibility for all users, regardless of ability or technology.</p>
+    </div>
+    
+    <div class="section">
+        <h2>Accessibility Features</h2>
+        <ul class="feature-list">
+            <li>✓ Keyboard navigation support</li>
+            <li>✓ Screen reader compatibility</li>
+            <li>✓ High contrast color options</li>
+            <li>✓ Responsive design for all devices</li>
+            <li>✓ Clear and consistent layout</li>
+        </ul>
+    </div>
+    
+    <div class="section">
+        <h2>Feedback</h2>
+        <p>If you experience any accessibility issues, please contact us through our Help Center.</p>
+    </div>
+</div>
+{% endblock %}

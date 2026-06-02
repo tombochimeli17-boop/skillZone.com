@@ -3,6 +3,11 @@ from django.contrib.auth.models import User
 from .models import TutorProfile, CustomUser
 from django.contrib.auth.forms import UserChangeForm
 
+from django import forms
+from django.contrib.auth.models import User
+from .models import TutorProfile, CustomUser
+from django.contrib.auth.forms import UserChangeForm
+
 class TutorRegistrationForm(forms.ModelForm):
     class Meta:
         model = TutorProfile
@@ -28,6 +33,11 @@ class TutorRegistrationForm(forms.ModelForm):
         if len(clean_number) < 10:
             raise forms.ValidationError('Please enter a valid WhatsApp number (minimum 10 digits)')
         return clean_number
+    
+    def clean(self):
+        cleaned_data = super().clean()
+        # This will be checked in the view, but we add it here as well
+        return cleaned_data
 
 
 class UserProfileUpdateForm(forms.ModelForm):

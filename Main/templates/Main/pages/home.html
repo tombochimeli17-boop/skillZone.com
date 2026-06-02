@@ -55,7 +55,13 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: linear-gradient(135deg, var(--primary) 0%, rgba(0, 64, 48, 0.8) 100%);
+            background: 
+        linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)),
+        url('/static/main/images/IMG-20260107-WA0265.jpg');
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
             z-index: -1;
         }
 
@@ -404,6 +410,8 @@
     </style>
 </head>
 <body>
+
+    <h1>Public Home Page</h1>
     <!-- Hero Section -->
     <section class="hero">
         <div class="container">
@@ -411,9 +419,9 @@
                 <div class="hero-text">
                     <h1>Connect, Learn, Grow</h1>
                     <p class="subtitle">Your Skills, Your Network, Your Future</p>
-                    <p>Join SkillShare Hub - the premier platform where professionals and students showcase their expertise, connect with like-minded individuals, and grow their careers together.</p>
+                    <p>SkillZone is an academic skill-sharing platform designed for students of Federal University of Kashere to exchange knowledge, develop competencies, and collaborate in various fields of learning.</p>
                     <div class="cta-buttons">
-                        <a href="#" class="btn btn-primary">Get Started</a>
+                        <a href="/courses/" class="btn btn-primary">Get Started</a>
                         <a href="{% url "about" %}" class="btn btn-secondary">Learn More</a>
                     </div>
                 </div>

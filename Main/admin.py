@@ -12,7 +12,12 @@ from .models import (
     UserProgress,
     Tutor,
     TutorProfile,
-    TutorRequest
+    TutorRequest,
+    
+    NewsletterSubscriber,  # ← ADD THIS
+    SupportTicket,         # ← ADD THIS
+    CommunityGroup         # ← ADD THIS
+
 )
 
 # ========== USER ADMIN ==========
@@ -152,17 +157,100 @@ class TutorAdmin(admin.ModelAdmin):
     search_fields = ('name', 'bio', 'course__title')
     list_editable = ('available',)
 
-
-@admin.register(TutorProfile)
-class TutorProfileAdmin(admin.ModelAdmin):
-    list_display = ('user', 'skill', 'approved', 'available')
-    list_filter = ('approved', 'available')
-    search_fields = ('user__username', 'skill__title')
-    list_editable = ('approved', 'available')
-
-
 @admin.register(TutorRequest)
 class TutorRequestAdmin(admin.ModelAdmin):
     list_display = ('student', 'tutor', 'status', 'created_at')
     list_filter = ('status',)
     search_fields = ('student__username', 'tutor__user__username')
+
+#======================================================================
+@admin.register(NewsletterSubscriber)
+class NewsletterSubscriberAdmin(admin.ModelAdmin):
+    list_display = ('email', 'subscribed_at', 'is_active')
+    list_filter = ('is_active', 'subscribed_at')
+    search_fields = ('email',)
+    actions = ['send_test_email']
+    
+    def send_test_email(self, request, queryset):
+        from .utils import send_welcome_email
+        for subscriber in queryset:
+            send_welcome_email(subscriber.email)
+        self.message_user(request, f"Test email sent to {queryset.count()} subscribers")
+    send_test_email.short_description = "Send test welcome email"
+
+
+@admin.register(SupportTicket)
+class SupportTicketAdmin(admin.ModelAdmin):
+    list_display = ('ticket_type', 'name', 'email', 'subject', 'status', 'created_at')
+    list_filter = ('status', 'ticket_type', 'created_at')
+    search_fields = ('name', 'email', 'subject', 'message')
+    list_editable = ('status',)
+    readonly_fields = ('created_at', 'updated_at')
+    
+    fieldsets = (
+        ('Ticket Information', {
+            'fields': ('ticket_type', 'subject', 'message', 'status')
+        }),
+        ('User Information', {
+            'fields': ('name', 'email', 'user')
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        })
+    )
+
+
+@admin.register(TutorProfile)
+class TutorProfileAdmin(admin.ModelAdmin):
+    list_display = ('user', 'skill', 'approved', 'available', 'created_at')
+    list_filter = ('approved', 'available', 'skill')
+    search_fields = ('user__username', 'user__email', 'bio')
+    list_editable = ('approved', 'available')
+    actions = ['approve_selected']
+    
+    def approve_selected(self, request, queryset):
+        from .utils import send_admin_notification
+        count = queryset.update(approved=True)
+        
+        # Send approval email to tutor
+        for tutor in queryset:
+            try:
+                send_mail(
+                    subject='Your Tutor Application is Approved!',
+                    message=f'Congratulations {tutor.user.username}! Your application to teach {tutor.skill.title} has been approved.',
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[tutor.user.email],
+                    fail_silently=True,
+                )
+            except:
+                pass
+        
+        self.message_user(request, f"{count} tutor applications approved")
+    approve_selected.short_description = "Approve selected tutors"
+
+#=====================================
+from .models import CommunityGroup, GroupMessage, GroupResource, UserGroupReadStatus
+
+@admin.register(CommunityGroup)
+class CommunityGroupAdmin(admin.ModelAdmin):
+    list_display = ('name', 'slug', 'member_count', 'created_by', 'created_at', 'is_active')
+    list_filter = ('is_active', 'created_at')
+    search_fields = ('name', 'description')
+    prepopulated_fields = {'slug': ('name',)}
+    filter_horizontal = ('members',)
+
+@admin.register(GroupMessage)
+class GroupMessageAdmin(admin.ModelAdmin):
+    list_display = ('group', 'sender', 'content_preview', 'created_at')
+    list_filter = ('created_at', 'group')
+    search_fields = ('content', 'sender__username')
+    
+    def content_preview(self, obj):
+        return obj.content[:50]
+
+@admin.register(GroupResource)
+class GroupResourceAdmin(admin.ModelAdmin):
+    list_display = ('title', 'group', 'resource_type', 'uploaded_by', 'created_at')
+    list_filter = ('resource_type', 'group')
+    search_fields = ('title', 'description')

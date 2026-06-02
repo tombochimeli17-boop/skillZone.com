@@ -26,7 +26,7 @@ urlpatterns = [
     # ... your existing URLs ...
     
     # ========== COURSE URLs ==========
-    path('courses/', views.course_catalog, name='courses'),
+    path('courses/', views.course_catalog, name='course'),
     path('courses/<slug:slug>/', views.course_detail, name='course_detail'),
     path('courses/<slug:slug>/enroll/', views.enroll_course, name='enroll_course'),
 
@@ -59,7 +59,42 @@ path('comment/like/<int:comment_id>/', views.toggle_comment_like, name='toggle_c
 path('comments/<int:post_id>/', views.get_comments, name='get_comments'),
 
 
+#====================================================================
+# Add these to urlpatterns
 
+# Footer & Support URLs
+path('help-center/', views.help_center, name='help_center'),
+path('report-issue/', views.report_issue, name='report_issue'),
+path('subscribe/', views.subscribe_newsletter, name='subscribe_newsletter'),
+path('skill-categories/', views.skill_categories, name='skill_categories'),
+path('groups/', views.join_groups, name='join_groups'),
+path('groups/create/', views.create_group, name='create_group'),
+path('community-guidelines/', views.community_guidelines, name='community_guidelines'),
+
+# Legal URLs
+path('privacy-policy/', views.privacy_policy, name='privacy_policy'),
+path('terms-of-service/', views.terms_of_service, name='terms_of_service'),
+path('cookie-policy/', views.cookie_policy, name='cookie_policy'),
+path('accessibility/', views.accessibility, name='accessibility'),
+
+# Admin URLs
+path('admin/broadcast/', views.broadcast_newsletter, name='broadcast_newsletter'),
+
+
+path('courses/', views.course_catalog, name='course_catalog'),
+
+path('test-email/', views.test_email, name='test_email'),
+
+# Community Chat URLs
+path('community-chat/', views.community_chat, name='community_chat'),
+path('api/groups/<int:group_id>/messages/', views.get_group_messages, name='get_group_messages'),
+path('api/groups/<int:group_id>/send/', views.send_group_message, name='send_group_message'),
+path('api/groups/<int:group_id>/join/', views.join_group, name='join_group'),
+path('api/groups/<int:group_id>/leave/', views.leave_group, name='leave_group'),
+path('api/groups/<int:group_id>/resources/', views.get_group_resources, name='get_group_resources'),
+path('api/groups/<int:group_id>/upload-resource/', views.upload_group_resource, name='upload_group_resource'),
+path('api/groups/search/', views.search_groups, name='search_groups'),
+path('api/groups/create/', views.create_community_group, name='create_community_group'),
 ] 
 if settings.DEBUG:
     urlpatterns+= static(settings.MEDIA_URL, document_root = settings.MEDIA_ROOT)

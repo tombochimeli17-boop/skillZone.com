@@ -2,11 +2,6 @@
 
 {% block content %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About SkillZone - Showcase Your Skills</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
@@ -455,6 +450,10 @@
             });
         });
 
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
+
         // Section Titles Animation
         gsap.utils.toArray('.skillzone__section__title__major').forEach(title => {
             gsap.fromTo(title, 
@@ -473,6 +472,10 @@
                 }
             );
         });
+
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
 
         // Section Subtitles Animation
         gsap.utils.toArray('.skillzone__section__subtitle__minor').forEach(subtitle => {
@@ -493,6 +496,10 @@
             );
         });
 
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
+
         // Feature Cards Animation
         gsap.utils.toArray('.skillzone__feature__card__individual').forEach((card, index) => {
             gsap.fromTo(card,
@@ -512,6 +519,10 @@
                 }
             );
         });
+
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
 
         // Stats Counter Animation
         const skillzone__counter__animation = (element, target) => {
@@ -553,6 +564,10 @@
                     }
                 }
             );
+
+            window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
             
             skillzone__counter__animation(number, target);
         });
@@ -574,6 +589,10 @@
             }
         );
 
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
+
         // Smooth scrolling for better mobile experience
         if (window.innerWidth <= 768) {
             gsap.config({ force3D: true });
@@ -590,13 +609,14 @@
             });
         });
 
+        window.addEventListener("load", () => {
+    ScrollTrigger.refresh();
+});
+
         // Refresh ScrollTrigger on window resize
         window.addEventListener('resize', () => {
             ScrollTrigger.refresh();
         });
     </script>
-</body>
-</html>
-
 
 {% endblock content %}

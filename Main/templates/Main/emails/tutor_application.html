@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #004030; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background: #f5f5f5; }
+        .info-box { background: white; padding: 15px; margin: 15px 0; border-radius: 8px; }
+        .button { background: #004030; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>New Tutor Application</h2>
+        </div>
+        <div class="content">
+            <div class="info-box">
+                <p><strong>Name:</strong> {{ tutor.user.fullname|default:tutor.user.username }}</p>
+                <p><strong>Email:</strong> {{ tutor.user.email }}</p>
+                <p><strong>Course:</strong> {{ tutor.skill.title }}</p>
+                <p><strong>WhatsApp:</strong> {{ tutor.whatsapp_number }}</p>
+                <p><strong>Bio:</strong> {{ tutor.bio|truncatewords:30 }}</p>
+            </div>
+            <p><a href="{{ admin_url }}/admin/Main/tutorprofile/{{ tutor.id }}/change/" class="button">Review Application</a></p>
+        </div>
+    </div>
+</body>
+</html>

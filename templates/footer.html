@@ -174,6 +174,7 @@
             display: inline-block;
             position: relative;
             padding: 5px 0;
+            cursor: pointer;
         }
 
         .szf__footer-navigation-link-element::before {
@@ -371,6 +372,32 @@
             box-shadow: 0 8px 25px rgba(0, 176, 80, 0.5);
         }
 
+        /* Toast Notification */
+        .toast-notification {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #004030;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            z-index: 10000;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
         /* Media Queries */
         @media screen and (max-width: 768px) {
             .szf__primary-footer-sections-grid {
@@ -437,7 +464,6 @@
     </style>
 </head>
 <body>
-   
 
     <footer class="szf__main-footer-container-wrapper">
         <div class="szf__animated-background-overlay"></div>
@@ -447,9 +473,11 @@
             <div class="szf__primary-footer-sections-grid">
                 <!-- Brand Section -->
                 <div class="szf__footer-section-brand-container">
-                    <div class="szf__brand-logo-interactive-element" id="szf__brand-logo-element">
-                        💡 SkillZone
-                    </div>
+                    <a href="{% url 'welcome' %}" style="text-decoration: none;">
+                        <div class="szf__brand-logo-interactive-element" id="szf__brand-logo-element">
+                            💡 SkillZone
+                        </div>
+                    </a>
                     <p class="szf__brand-tagline-descriptive-text">
                         Empowering professionals and students to showcase their skills, connect with peers, and grow their careers through collaborative learning and endorsements.
                     </p>
@@ -472,24 +500,21 @@
                     </div>
                 </div>
 
-                <!-- Navigation Links -->
+                <!-- Platform Links -->
                 <div class="szf__footer-section-navigation-links">
                     <h3 class="szf__section-heading-stylized-title">Platform</h3>
                     <ul class="szf__navigation-links-list-container">
                         <li class="szf__nav-link-item-wrapper">
-                            <a href="#" class="szf__footer-navigation-link-element">Browse Profiles</a>
+                            <a href="{% url 'skill_categories' %}" class="szf__footer-navigation-link-element">Skill Categories</a>
                         </li>
                         <li class="szf__nav-link-item-wrapper">
-                            <a href="#" class="szf__footer-navigation-link-element">Skill Categories</a>
+                            <a href="{% url 'join_groups' %}" class="szf__footer-navigation-link-element">Join Groups</a>
                         </li>
                         <li class="szf__nav-link-item-wrapper">
-                            <a href="#" class="szf__footer-navigation-link-element">Join Groups</a>
+                            <a href="/courses/" class="szf__footer-navigation-link-element">Browse Courses</a>
                         </li>
                         <li class="szf__nav-link-item-wrapper">
-                            <a href="#" class="szf__footer-navigation-link-element">Upload Certificates</a>
-                        </li>
-                        <li class="szf__nav-link-item-wrapper">
-                            <a href="#" class="szf__footer-navigation-link-element">Endorse Skills</a>
+                            <a href="{% url 'become_tutor' %}" class="szf__footer-navigation-link-element">Become a Tutor</a>
                         </li>
                     </ul>
                 </div>
@@ -499,19 +524,16 @@
                     <h3 class="szf__section-heading-stylized-title">Support</h3>
                     <ul class="szf__navigation-links-list-container">
                         <li class="szf__nav-link-item-wrapper">
-                            <a href="#" class="szf__footer-navigation-link-element">Help Center</a>
+                            <a href="{% url 'help_center' %}" class="szf__footer-navigation-link-element">Help Center</a>
                         </li>
                         <li class="szf__nav-link-item-wrapper">
-                            <a href="#" class="szf__footer-navigation-link-element">Community Guidelines</a>
+                            <a href="{% url 'community_guidelines' %}" class="szf__footer-navigation-link-element">Community Guidelines</a>
                         </li>
                         <li class="szf__nav-link-item-wrapper">
-                            <a href="#" class="szf__footer-navigation-link-element">Contact Support</a>
+                            <a href="{% url 'help_center' %}" class="szf__footer-navigation-link-element">Contact Support</a>
                         </li>
                         <li class="szf__nav-link-item-wrapper">
-                            <a href="#" class="szf__footer-navigation-link-element">Report Issue</a>
-                        </li>
-                        <li class="szf__nav-link-item-wrapper">
-                            <a href="#" class="szf__footer-navigation-link-element">FAQ</a>
+                            <a href="{% url 'report_issue' %}" class="szf__footer-navigation-link-element">Report Issue</a>
                         </li>
                     </ul>
                 </div>
@@ -523,6 +545,7 @@
                         Get the latest updates on new features, skill trends, and community highlights.
                     </p>
                     <form class="szf__newsletter-input-form-container" id="szf__newsletter-form">
+                        {% csrf_token %}
                         <div class="szf__email-input-field-wrapper">
                             <input 
                                 type="email" 
@@ -543,13 +566,13 @@
 
             <div class="szf__bottom-footer-copyright-section">
                 <p class="szf__copyright-text-content">
-                    © 2025 SkillZone. All rights reserved. Building tomorrow's professional network today.
+                    © {% now "Y" %} SkillZone. All rights reserved. Building tomorrow's professional network today.
                 </p>
                 <div class="szf__additional-links-container">
-                    <a href="#" class="szf__bottom-footer-link-element">Privacy Policy</a>
-                    <a href="#" class="szf__bottom-footer-link-element">Terms of Service</a>
-                    <a href="#" class="szf__bottom-footer-link-element">Cookie Policy</a>
-                    <a href="#" class="szf__bottom-footer-link-element">Accessibility</a>
+                    <a href="{% url 'privacy_policy' %}" class="szf__bottom-footer-link-element">Privacy Policy</a>
+                    <a href="{% url 'terms_of_service' %}" class="szf__bottom-footer-link-element">Terms of Service</a>
+                    <a href="{% url 'cookie_policy' %}" class="szf__bottom-footer-link-element">Cookie Policy</a>
+                    <a href="{% url 'accessibility' %}" class="szf__bottom-footer-link-element">Accessibility</a>
                 </div>
             </div>
         </div>
@@ -562,9 +585,98 @@
     </div>
 
     <script>
+        // Get CSRF Token
+        function getCSRFToken() {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, 10) === 'csrftoken=') {
+                        cookieValue = decodeURIComponent(cookie.substring(10));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Show toast notification
+        function showToast(message, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.style.background = isError ? '#dc3545' : '#004030';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Newsletter form handling with AJAX
+        function szf__initializeNewsletterForm() {
+            const form = document.getElementById('szf__newsletter-form');
+            if (!form) return;
+            
+            const emailInput = document.getElementById('szf__newsletter-email-input');
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const email = emailInput.value.trim();
+                
+                if (!email) {
+                    showToast('Please enter an email address', true);
+                    return;
+                }
+                
+                const button = form.querySelector('.szf__newsletter-submit-button-element');
+                const originalText = button.textContent;
+                
+                button.textContent = 'Subscribing...';
+                button.disabled = true;
+                
+                try {
+                    const response = await fetch('/subscribe/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-CSRFToken': getCSRFToken()
+                        },
+                        body: `email=${encodeURIComponent(email)}`
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showToast(data.message);
+                        emailInput.value = '';
+                        button.textContent = 'Subscribed! ✓';
+                        button.style.background = 'linear-gradient(45deg, #00b050, #004030)';
+                        
+                        setTimeout(() => {
+                            button.textContent = originalText;
+                            button.disabled = false;
+                            button.style.background = 'linear-gradient(45deg, #004030, #00b050)';
+                        }, 2000);
+                    } else {
+                        showToast(data.message, true);
+                        button.textContent = originalText;
+                        button.disabled = false;
+                    }
+                } catch (error) {
+                    showToast('An error occurred. Please try again.', true);
+                    button.textContent = originalText;
+                    button.disabled = false;
+                }
+            });
+        }
+
         // Floating particles animation
         function szf__createFloatingParticles() {
             const particlesContainer = document.getElementById('szf__particles-container');
+            if (!particlesContainer) return;
+            
             const particleCount = 15;
 
             for (let i = 0; i < particleCount; i++) {
@@ -580,6 +692,7 @@
         // Scroll to top functionality
         function szf__initializeScrollToTop() {
             const scrollButton = document.getElementById('szf__scroll-to-top-btn');
+            if (!scrollButton) return;
             
             window.addEventListener('scroll', function() {
                 if (window.pageYOffset > 300) {
@@ -597,41 +710,10 @@
             });
         }
 
-        // Newsletter form handling
-        function szf__initializeNewsletterForm() {
-            const form = document.getElementById('szf__newsletter-form');
-            const emailInput = document.getElementById('szf__newsletter-email-input');
-
-            form.addEventListener('submit', function(e) {
-                e.preventDefault();
-                const email = emailInput.value.trim();
-                
-                if (email) {
-                    // Simulate subscription process
-                    const button = form.querySelector('.szf__newsletter-submit-button-element');
-                    const originalText = button.textContent;
-                    
-                    button.textContent = 'Subscribing...';
-                    button.disabled = true;
-                    
-                    setTimeout(() => {
-                        button.textContent = 'Subscribed! ✓';
-                        button.style.background = 'linear-gradient(45deg, #00b050, #004030)';
-                        
-                        setTimeout(() => {
-                            button.textContent = originalText;
-                            button.disabled = false;
-                            button.style.background = 'linear-gradient(45deg, #004030, #00b050)';
-                            emailInput.value = '';
-                        }, 2000);
-                    }, 1500);
-                }
-            });
-        }
-
         // Brand logo animation
         function szf__initializeBrandLogoAnimation() {
             const brandLogo = document.getElementById('szf__brand-logo-element');
+            if (!brandLogo) return;
             
             brandLogo.addEventListener('click', function() {
                 this.style.animation = 'none';
@@ -666,6 +748,8 @@
                     setTimeout(() => {
                         ripple.remove();
                     }, 600);
+                    
+                    showToast('Coming soon!');
                 });
             });
         }
@@ -698,15 +782,6 @@
             szf__initializeBrandLogoAnimation();
             szf__initializeSocialMediaInteractions();
             szf__addRippleEffectStyles();
-        });
-
-        // Smooth scrolling for footer links
-        document.querySelectorAll('.szf__footer-navigation-link-element').forEach(link => {
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
-                // Add smooth scrolling behavior for internal links
-                console.log('Navigating to:', this.textContent);
-            });
         });
     </script>
 </body>

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Report Issue{% endblock title %}
+
+{% block content %}
+<style>
+    .report-container {
+        max-width: 700px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .page-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .page-header h1 {
+        font-size: 2rem;
+        color: #004030;
+        margin-bottom: 10px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        font-weight: bold;
+        color: #004030;
+        margin-bottom: 8px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #004030;
+    }
+    
+    .submit-btn {
+        background: #004030;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 50px;
+        cursor: pointer;
+        width: 100%;
+        font-weight: bold;
+    }
+    
+    .submit-btn:hover {
+        background: #00b050;
+    }
+</style>
+
+<div class="report-container">
+    <div class="page-header">
+        <h1>⚠️ Report an Issue</h1>
+        <p>Let us know what went wrong and we'll fix it as soon as possible</p>
+    </div>
+    
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Issue Type</label>
+            <select name="issue_type" class="form-control" required>
+                <option value="technical">Technical Issue</option>
+                <option value="account">Account Related</option>
+                <option value="bug">Bug Report</option>
+                <option value="feature">Feature Request</option>
+                <option value="general">General Inquiry</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Name</label>
+            <input type="text" name="name" class="form-control" value="{{ user.fullname|default:'' }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control" value="{{ user.email|default:'' }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Subject</label>
+            <input type="text" name="subject" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" class="form-control" rows="6" placeholder="Please describe the issue in detail..." required></textarea>
+        </div>
+        
+        <button type="submit" class="submit-btn">Submit Report</button>
+    </form>
+</div>
+{% endblock %}

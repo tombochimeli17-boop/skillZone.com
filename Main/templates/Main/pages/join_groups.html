@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Join Groups{% endblock title %}
+
+{% block content %}
+<style>
+    .groups-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+    
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .page-header h1 {
+        font-size: 2rem;
+        color: #004030;
+    }
+    
+    .create-group-btn {
+        background: #004030;
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 50px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+    
+    .create-group-btn:hover {
+        background: #00b050;
+    }
+    
+    .groups-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 25px;
+    }
+    
+    .group-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .group-card:hover {
+        transform: translateY(-3px);
+    }
+    
+    .group-avatar {
+        font-size: 2rem;
+        margin-bottom: 10px;
+    }
+    
+    .group-name {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #004030;
+        margin-bottom: 10px;
+    }
+    
+    .group-description {
+        color: #666;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-bottom: 15px;
+    }
+    
+    .group-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        font-size: 0.8rem;
+        color: #888;
+    }
+    
+    .join-btn {
+        background: #004030;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        width: 100%;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+    
+    .join-btn.joined {
+        background: #ccc;
+        cursor: default;
+    }
+    
+    .join-btn:hover:not(.joined) {
+        background: #00b050;
+    }
+    
+    .chat-link {
+        display: block;
+        margin-top: 10px;
+        background: #e0e0e0;
+        color: #004030;
+        padding: 8px 20px;
+        border-radius: 25px;
+        text-align: center;
+        text-decoration: none;
+        font-size: 0.85rem;
+    }
+    
+    .chat-link:hover {
+        background: #004030;
+        color: white;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px;
+        background: white;
+        border-radius: 16px;
+    }
+</style>
+
+<div class="groups-container">
+    <div class="page-header">
+        <h1>👥 Community Groups</h1>
+        {% if user.is_authenticated %}
+            <a href="{% url 'create_group' %}" class="create-group-btn">+ Create New Group</a>
+        {% endif %}
+    </div>
+    
+    {% if groups %}
+        <div class="groups-grid">
+            {% for group in groups %}
+                <div class="group-card">
+                    <div class="group-avatar">{{ group.avatar|default:"💬" }}</div>
+                    <h3 class="group-name">{{ group.name }}</h3>
+                    <p class="group-description">{{ group.description|truncatewords:20 }}</p>
+                    <div class="group-meta">
+                        <span>👥 {{ group.members.count }} members</span>
+                        <span>📅 {{ group.created_at|date:"M Y" }}</span>
+                    </div>
+                    {% if user.is_authenticated %}
+                        <form method="POST" action="{% url 'join_groups' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="group_id" value="{{ group.id }}">
+                            {% if user in group.members.all %}
+                                <button type="submit" name="action" value="leave" class="join-btn joined">✓ Joined</button>
+                                <a href="{% url 'community_chat' %}?group={{ group.id }}" class="chat-link">💬 Go to Chat</a>
+                            {% else %}
+                                <button type="submit" name="action" value="join" class="join-btn">+ Join Group</button>
+                            {% endif %}
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="join-btn">Login to Join</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h2>😢 No groups yet</h2>
+            <p>Be the first to create a community group!</p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'create_group' %}" class="create-group-btn" style="margin-top: 20px;">Create First Group</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

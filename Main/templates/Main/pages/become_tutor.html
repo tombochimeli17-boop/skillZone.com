@@ -74,6 +74,11 @@
         transform: translateY(-2px);
     }
     
+    .submit-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+    
     .errorlist {
         color: #ff0033;
         font-size: 0.8rem;
@@ -99,6 +104,11 @@
         border-left-color: #ff9800;
     }
     
+    .info-message.error {
+        background: #ffebee;
+        border-left-color: #f44336;
+    }
+    
     .dashboard-link {
         display: inline-block;
         margin-top: 15px;
@@ -109,21 +119,32 @@
     .dashboard-link:hover {
         color: #00b050;
     }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+    }
+    
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+    }
 </style>
 
 <div class="tutor-form-container">
     {% if is_already_tutor %}
-        <!-- Already a tutor -->
-        {% if is_approved %}
+        <!-- Already has a tutor profile -->
+        {% if tutor_profile.approved %}
             <div class="info-message success">
-                <strong>✅ You are already a tutor!</strong>
-                <p>Your tutor profile is approved and active.</p>
+                <strong>✅ You are already an approved tutor!</strong>
+                <p>Your tutor profile is active. You can now receive student requests.</p>
             </div>
-            <div class="empty-state" style="text-align: center;">
+            <div class="empty-state">
                 <div class="empty-state-icon">🎓</div>
                 <h3>Your Tutor Dashboard</h3>
-                <p>Course: {{ tutor_profile.skill.title }}</p>
-                <p>WhatsApp: {{ tutor_profile.whatsapp_number }}</p>
+                <p><strong>Course:</strong> {{ tutor_profile.skill.title }}</p>
+                <p><strong>WhatsApp:</strong> {{ tutor_profile.whatsapp_number }}</p>
+                <p><strong>Status:</strong> Approved ✓</p>
                 <a href="{% url 'my_courses' %}" class="submit-btn" style="display: inline-block; width: auto; margin-top: 20px;">
                     Go to My Courses
                 </a>
@@ -131,13 +152,14 @@
         {% else %}
             <div class="info-message warning">
                 <strong>⏳ Application Pending</strong>
-                <p>Your tutor application is currently under review. You'll be notified once approved.</p>
+                <p>You have already submitted a tutor application. Please wait for admin approval.</p>
             </div>
-            <div class="empty-state" style="text-align: center;">
+            <div class="empty-state">
                 <div class="empty-state-icon">⏰</div>
                 <h3>Application Under Review</h3>
-                <p>Course: {{ tutor_profile.skill.title }}</p>
-                <p>Status: Pending Approval</p>
+                <p><strong>Course:</strong> {{ tutor_profile.skill.title }}</p>
+                <p><strong>Status:</strong> Pending Approval</p>
+                <p>You will be notified once your application is reviewed.</p>
                 <a href="{% url 'profile' %}" class="submit-btn" style="display: inline-block; width: auto; margin-top: 20px;">
                     Back to Profile
                 </a>
